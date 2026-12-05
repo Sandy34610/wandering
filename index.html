@@ -3,72 +3,388 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>流浪書屋｜思考接力</title>
+  <title>拾頁 Wandering Bookstore｜拾起一夜，遇見一個故事</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
   <style>
-    body { font-family: sans-serif; background: #F6F2E9; color: #2E2D2B; max-width: 500px; margin: 0 auto; padding: 20px; line-height: 1.6; }
-    .card { background: #fff; padding: 16px; border-radius: 10px; margin-bottom: 16px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
-    .tag { background: #D6823A; color: #fff; padding: 2px 8px; border-radius: 4px; font-size: 12px; }
-    input, textarea, button { width: 100%; box-sizing: border-box; margin-top: 8px; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 15px; }
-    button { background: #4E6E5D; color: #fff; border: none; font-weight: bold; margin-top: 16px; cursor: pointer; }
+    :root {
+      --butter: #FBEBB5;      /* 頁面底色 */
+      --butter-deep: #F4D77A; /* 頁首色塊 */
+      --paper: #FFF8DC;       /* 卡片 */
+      --honey: #E3A92B;       /* 主要強調 */
+      --amber: #B9770E;       /* 連線、細節 */
+      --ink: #3A2A12;         /* 文字 */
+      --ink-soft: #6E5A36;    /* 次要文字 */
+      --line: #E2C26A;        /* 邊線 */
+      --focus: #7A4A00;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background: var(--butter);
+      color: var(--ink);
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      line-height: 1.75;
+    }
+    .wrap { max-width: 560px; margin: 0 auto; padding: 0 20px 56px; }
+
+    /* ---------- 頁首 ---------- */
+    header {
+      background: var(--butter-deep);
+      margin: 0 -20px 28px;
+      padding: 40px 28px 32px;
+      border-bottom: 3px solid var(--honey);
+    }
+    .site-name { margin: 0 0 18px; font-size: 14px; color: var(--ink-soft); letter-spacing: .12em; }
+    h1 {
+      margin: 0;
+      font-family: "Noto Serif TC", "Songti TC", serif;
+      font-weight: 700;
+      font-size: clamp(28px, 8vw, 38px);
+      line-height: 1.35;
+    }
+    .author { margin: 10px 0 0; color: var(--ink-soft); font-size: 15px; }
+    .intro { margin: 20px 0 0; font-size: 15px; }
+
+    /* ---------- 旅人足跡 ---------- */
+    .toggle {
+      width: 100%;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 14px 18px;
+      background: var(--paper);
+      color: var(--ink);
+      border: 2px solid var(--honey);
+      border-radius: 12px;
+      font: inherit; font-weight: 700; font-size: 16px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .toggle:hover { background: #FFF2BF; }
+    .toggle .chev { transition: transform .25s ease; flex: none; }
+    .toggle[aria-expanded="true"] .chev { transform: rotate(180deg); }
+    .toggle:disabled { opacity: .6; cursor: default; }
+
+    .history { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .35s ease; }
+    .history.open { grid-template-rows: 1fr; }
+    .history > div { overflow: hidden; }
+
+    .route { list-style: none; margin: 0; padding: 22px 0 6px 0; }
+    .stop { position: relative; padding: 0 0 22px 34px; }
+    .stop::before { /* 旅程連線 */
+      content: ""; position: absolute; left: 9px; top: 18px; bottom: -4px;
+      border-left: 2px dashed var(--amber);
+    }
+    .stop:last-child::before { display: none; }
+    .stop::after { /* 站點圓點 */
+      content: ""; position: absolute; left: 0; top: 6px;
+      width: 20px; height: 20px; border-radius: 50%;
+      background: var(--honey); border: 4px solid var(--butter);
+      box-shadow: 0 0 0 2px var(--amber);
+    }
+    .stop-card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .stop-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+    .stop-town { font-family: "Noto Serif TC", serif; font-weight: 700; font-size: 17px; }
+    .stop-meta { font-size: 13px; color: var(--ink-soft); }
+    .stop ul { list-style: none; margin: 8px 0 0; padding: 0; }
+    .stop li { margin-top: 12px; overflow-wrap: anywhere; }
+    .stop-prompt { display: block; font-size: 13px; color: var(--amber); font-weight: 700; line-height: 1.5; }
+    .stop-answer { display: block; white-space: pre-wrap; }
+    .empty {
+      margin: 18px 0 0; padding: 16px;
+      background: var(--paper); border: 1px dashed var(--amber); border-radius: 12px;
+    }
+
+    /* ---------- 表單 ---------- */
+    .form-card {
+      margin-top: 28px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 24px 20px 22px;
+    }
+    .form-card h2 {
+      margin: 0 0 4px;
+      font-family: "Noto Serif TC", serif; font-size: 21px; line-height: 1.4;
+    }
+    .form-card .hint { margin: 0 0 8px; color: var(--ink-soft); font-size: 14px; }
+    label { display: block; margin-top: 16px; font-weight: 700; font-size: 14px; }
+    label .opt { font-weight: 400; color: var(--ink-soft); }
+    input, textarea {
+      width: 100%; margin-top: 6px; padding: 11px 12px;
+      font: inherit; font-size: 16px; color: var(--ink);
+      background: #FFFDF2;
+      border: 1.5px solid var(--line); border-radius: 8px;
+    }
+    textarea { resize: vertical; min-height: 68px; }
+    input::placeholder, textarea::placeholder { color: #A8946A; }
+    input:focus, textarea:focus, button:focus-visible {
+      outline: 3px solid var(--focus); outline-offset: 2px; border-color: var(--focus);
+    }
+    .submit {
+      width: 100%; margin-top: 24px; padding: 14px;
+      background: var(--honey); color: var(--ink);
+      border: none; border-radius: 10px;
+      font: inherit; font-weight: 700; font-size: 16px; cursor: pointer;
+    }
+    .submit:hover { background: #EDB944; }
+    .submit:disabled { opacity: .6; cursor: default; }
+    .msg { margin: 14px 0 0; font-size: 14px; min-height: 1.5em; }
+    .msg.err { color: #9A2A12; }
+    .msg.ok { color: #3F5F12; font-weight: 700; }
+
+    .prompt-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-top: 20px; }
+    .prompt-head label {
+      margin: 0; flex: 1;
+      font-family: "Noto Serif TC", "Songti TC", serif; font-weight: 700; font-size: 16px; line-height: 1.6;
+    }
+    .shuffle {
+      flex: none; padding: 4px 12px;
+      background: transparent; color: var(--amber);
+      border: 1.5px solid var(--line); border-radius: 999px;
+      font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .shuffle:hover { background: #FFF2BF; border-color: var(--amber); }
+    .fixed-label { margin-top: 20px; font-family: "Noto Serif TC", "Songti TC", serif; font-size: 16px; line-height: 1.6; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .history, .toggle .chev { transition: none; }
+    }
   </style>
 </head>
 <body>
-  <h2 id="bookTitle">載入書籍足跡中...</h2>
-  <p id="bookAuthor" style="color:#666; margin-top:-10px;"></p>
-  <div id="historyList"></div>
+  <div class="wrap">
+    <header>
+      <p class="site-name">流浪書屋｜思考接力</p>
+      <h1 id="bookTitle">載入書籍足跡中…</h1>
+      <p class="author" id="bookAuthor"></p>
+      <p class="intro">這本書正在旅行。讀完後留下三個問題，讓下一位陌生人接著想。</p>
+    </header>
 
-  <div class="card">
-    <h3>輪到你接力了！留下三個問題</h3>
-    <input id="town" placeholder="你現在在哪個鄉鎮？（例：南投埔里）" required>
-    <input id="nickname" placeholder="你的暱稱（可留白）">
-    <textarea id="q1" rows="2" placeholder="問題 1：關於這本書的一個疑問..."></textarea>
-    <textarea id="q2" rows="2" placeholder="問題 2：連結你生活經驗的提問..."></textarea>
-    <textarea id="q3" rows="2" placeholder="問題 3：想問下一位陌生人的問題..."></textarea>
-    <button onclick="submitRelay()">送出我的問題，傳給下一站</button>
+    <!-- 過去旅人：按下按鈕才展開 -->
+    <button class="toggle" id="toggleBtn" type="button" aria-expanded="false" aria-controls="historyPanel" disabled>
+      <span id="toggleLabel">正在讀取旅人足跡…</span>
+      <svg class="chev" width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <path d="M5 8l5 5 5-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+    <div class="history" id="historyPanel">
+      <div><div id="historyList"></div></div>
+    </div>
+
+    <!-- 填寫區 -->
+    <section class="form-card">
+      <h2>輪到你接力了</h2>
+      <p class="hint">前兩題是隨機抽到的，不喜歡可以按「換一題」。最後一題留給下一位讀者。</p>
+
+      <label for="town">你現在在哪個鄉鎮？</label>
+      <input id="town" placeholder="例：南投埔里" required autocomplete="off">
+
+      <label for="nickname">你的暱稱 <span class="opt">（可留白）</span></label>
+      <input id="nickname" placeholder="例：路過的讀者" autocomplete="off">
+
+      <div class="prompt-head">
+        <label for="q1" id="p1Label"></label>
+        <button type="button" class="shuffle" data-i="1">換一題</button>
+      </div>
+      <textarea id="q1" rows="3" placeholder="寫下你的想法或提問…"></textarea>
+
+      <div class="prompt-head">
+        <label for="q2" id="p2Label"></label>
+        <button type="button" class="shuffle" data-i="2">換一題</button>
+      </div>
+      <textarea id="q2" rows="3" placeholder="寫下你的想法或提問…"></textarea>
+
+      <label for="q3" class="fixed-label">給下一位讀者的一段話或一個問題</label>
+      <textarea id="q3" rows="3" placeholder="這一題請留給下一位拿到書的人…"></textarea>
+
+      <button class="submit" id="submitBtn" type="button" onclick="submitRelay()">送出問題，傳給下一站</button>
+      <p class="msg" id="msg" role="status" aria-live="polite"></p>
+    </section>
   </div>
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycby5_u7EaCCuq7hPn5diCYS3rD7IcfFP_9SajQ0pycU3uhEKfSRI9N58SmP33FVtiYc/exec";
     const bookId = new URLSearchParams(window.location.search).get("id") || "001";
 
-    async function loadData() {
-      const res = await fetch(`${API_URL}?id=${bookId}`);
-      const data = await res.json();
-      document.getElementById("bookTitle").innerText = `《${data.book.title}》`;
-      document.getElementById("bookAuthor").innerText = data.book.author ? `作者：${data.book.author}｜編號 #${bookId}` : `編號 #${bookId}`;
+    const $ = (id) => document.getElementById(id);
+    const toggleBtn = $("toggleBtn");
+    const panel = $("historyPanel");
 
-      const list = document.getElementById("historyList");
-      if (data.history.length === 0) {
-        list.innerHTML = `<div class="card">這本書剛啟程！成為第一位留下問題的人吧。</div>`;
+    // ---------- 隨機題庫（想增減題目，直接改這兩個陣列） ----------
+    const POOL1 = [
+      "書中哪個部分讓你印象最深刻？",
+      "如果能向作者問一個問題，你會問什麼？",
+      "書中有沒有哪個觀點讓你改變原本的想法？",
+      "你在書中找到了一個答案，還是一個新的問題？",
+      "這本書帶給你什麼新的想法？"
+    ];
+    const POOL2 = [
+      "如果不用在意別人的眼光，你會選擇怎樣的生活？",
+      "最近有什麼小事讓你感到幸福？",
+      "如果能去世界任何一個地方生活一年，你會去哪裡？",
+      "有沒有一件你一直想做，卻還沒開始的事？",
+      "你希望未來的自己成為怎樣的人？",
+      "如果能對現在的自己說一句話，你會說什麼？",
+      "你希望這個世界多一點什麼？",
+      "你認為怎樣才算真正認識一個人？"
+    ];
+    const currentPrompt = { 1: "", 2: "" };
+
+    function pick(pool, avoid) {
+      let p;
+      do { p = pool[Math.floor(Math.random() * pool.length)]; }
+      while (p === avoid && pool.length > 1);
+      return p;
+    }
+    function setPrompt(i) {
+      currentPrompt[i] = pick(i === 1 ? POOL1 : POOL2, currentPrompt[i]);
+      $("p" + i + "Label").textContent = currentPrompt[i];
+    }
+    document.querySelectorAll(".shuffle").forEach((b) => {
+      b.addEventListener("click", () => setPrompt(Number(b.dataset.i)));
+    });
+    setPrompt(1);
+    setPrompt(2);
+
+    // 舊資料沒有題目文字，只有答案；新資料格式為「題目\n答案」
+    function fmt(text) {
+      const s = String(text ?? "");
+      if (!s.trim()) return "";
+      const nl = s.indexOf("\n");
+      if (nl > 0) {
+        return `<span class="stop-prompt">${esc(s.slice(0, nl))}</span><span class="stop-answer">${esc(s.slice(nl + 1))}</span>`;
+      }
+      return `<span class="stop-answer">${esc(s)}</span>`;
+    }
+    function fmtLast(text) {
+      const s = String(text ?? "");
+      if (!s.trim()) return "";
+      return `<span class="stop-prompt">給下一位讀者的一段話或一個問題</span><span class="stop-answer">${esc(s)}</span>`;
+    }
+
+    // 避免旅人輸入的內容被當成 HTML 執行
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, (c) => (
+        { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
+      ));
+    }
+
+    function setOpen(open) {
+      panel.classList.toggle("open", open);
+      toggleBtn.setAttribute("aria-expanded", String(open));
+      updateLabel();
+    }
+
+    let historyCount = 0;
+    function updateLabel() {
+      const open = toggleBtn.getAttribute("aria-expanded") === "true";
+      if (historyCount === 0) {
+        $("toggleLabel").textContent = open ? "收起" : "這本書剛啟程，還沒有旅人留下足跡";
       } else {
-        list.innerHTML = data.history.map((item, idx) => `
-          <div class="card">
-            <span class="tag">第 ${idx + 1} 站｜${item.town}</span> <small>${item.nickname}（${item.date}）</small>
-            <ol style="padding-left:20px; margin-bottom:0;">
-              <li>${item.q1}</li><li>${item.q2}</li><li>${item.q3}</li>
-            </ol>
-          </div>
-        `).join("");
+        $("toggleLabel").textContent = open ? "收起前面旅人的問題" : `看看前面 ${historyCount} 位旅人留下的問題`;
+      }
+    }
+
+    toggleBtn.addEventListener("click", () => {
+      setOpen(toggleBtn.getAttribute("aria-expanded") !== "true");
+    });
+
+    async function loadData(openAfter) {
+      try {
+        const res = await fetch(`${API_URL}?id=${encodeURIComponent(bookId)}`);
+        const data = await res.json();
+
+        $("bookTitle").textContent = `《${data.book.title}》`;
+        $("bookAuthor").textContent = data.book.author
+          ? `作者：${data.book.author}｜編號 #${bookId}`
+          : `編號 #${bookId}`;
+        document.title = `《${data.book.title}》｜流浪書屋`;
+
+        const list = $("historyList");
+        historyCount = data.history.length;
+
+        if (historyCount === 0) {
+          list.innerHTML = `<p class="empty">這本書剛啟程！成為第一位留下問題的人吧。</p>`;
+        } else {
+          list.innerHTML = `<ol class="route">` + data.history.map((item, idx) => `
+            <li class="stop">
+              <div class="stop-card">
+                <div class="stop-head">
+                  <span class="stop-town">第 ${idx + 1} 站｜${esc(item.town)}</span>
+                  <span class="stop-meta">${esc(item.nickname)}（${esc(item.date)}）</span>
+                </div>
+                <ul>
+                  ${[fmt(item.q1), fmt(item.q2), fmtLast(item.q3)]
+                    .filter(Boolean)
+                    .map((h) => `<li>${h}</li>`)
+                    .join("")}
+                </ul>
+              </div>
+            </li>
+          `).join("") + `</ol>`;
+        }
+
+        toggleBtn.disabled = historyCount === 0;
+        updateLabel();
+        if (openAfter && historyCount > 0) setOpen(true);
+      } catch (err) {
+        $("bookTitle").textContent = "流浪書屋";
+        $("toggleLabel").textContent = "暫時讀不到旅人足跡，請稍後再試";
+        console.error(err);
       }
     }
 
     async function submitRelay() {
-      const btn = document.querySelector("button");
-      btn.innerText = "傳送中..."; btn.disabled = true;
-      await fetch(API_URL, {
-        method: "POST",
-        body: JSON.stringify({
-          bookId,
-          town: document.getElementById("town").value,
-          nickname: document.getElementById("nickname").value,
-          q1: document.getElementById("q1").value,
-          q2: document.getElementById("q2").value,
-          q3: document.getElementById("q3").value
-        })
-      });
-      location.reload();
+      const town = $("town").value.trim();
+      const q1 = $("q1").value.trim();
+      const q2 = $("q2").value.trim();
+      const q3 = $("q3").value.trim();
+      const msg = $("msg");
+      msg.className = "msg";
+
+      if (!town) { msg.className = "msg err"; msg.textContent = "請先填寫你所在的鄉鎮。"; $("town").focus(); return; }
+      if (!q1 && !q2 && !q3) { msg.className = "msg err"; msg.textContent = "至少留下一個問題再送出。"; $("q1").focus(); return; }
+
+      const btn = $("submitBtn");
+      btn.textContent = "傳送中…"; btn.disabled = true;
+
+      try {
+        await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            bookId,
+            town,
+            nickname: $("nickname").value.trim(),
+            // 把抽到的題目一起存進去，之後的旅人才看得出這是在回答哪一題
+            q1: q1 ? `${currentPrompt[1]}\n${q1}` : "",
+            q2: q2 ? `${currentPrompt[2]}\n${q2}` : "",
+            q3
+          })
+        });
+        ["town", "nickname", "q1", "q2", "q3"].forEach((id) => { $(id).value = ""; });
+        setPrompt(1);
+        setPrompt(2);
+        msg.className = "msg ok";
+        msg.textContent = "已送出，謝謝你！你的問題會傳給下一位旅人。";
+        btn.textContent = "已送出";
+        await loadData(true); // 送出後重新讀取，並展開讓他看到自己的足跡
+        setTimeout(() => { btn.textContent = "再留下一組問題"; btn.disabled = false; }, 1500);
+      } catch (err) {
+        console.error(err);
+        msg.className = "msg err";
+        msg.textContent = "送出失敗，請檢查網路後再試一次。";
+        btn.textContent = "送出問題，傳給下一站"; btn.disabled = false;
+      }
     }
-    loadData();
+
+    loadData(false);
   </script>
 </body>
 </html>
