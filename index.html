@@ -37,7 +37,7 @@
       padding: 40px 28px 32px;
       border-bottom: 3px solid var(--honey);
     }
-    .site-name { margin: 0 0 18px; font-size: 14px; color: var(--ink-soft); letter-spacing: .12em; }
+    .site-name { margin: 0 0 18px; font-size: 14px; color: var(--ink-soft); letter-spacing: .06em; line-height: 1.6; }
     h1 {
       margin: 0;
       font-family: "Noto Serif TC", "Songti TC", serif;
@@ -161,10 +161,10 @@
 <body>
   <div class="wrap">
     <header>
-      <p class="site-name">流浪書屋｜思考接力</p>
+      <p class="site-name">拾頁 Wandering Bookstore｜拾起一頁，遇見一個故事</p>
       <h1 id="bookTitle">載入書籍足跡中…</h1>
       <p class="author" id="bookAuthor"></p>
-      <p class="intro">這本書正在旅行。讀完後留下三個問題，讓下一位陌生人接著想。</p>
+      <p class="intro">這本書正在旅行，讀完後寫下您的想法，讓思想繼續流浪。</p>
     </header>
 
     <!-- 過去旅人：按下按鈕才展開 -->
@@ -305,7 +305,7 @@
         $("bookAuthor").textContent = data.book.author
           ? `作者：${data.book.author}｜編號 #${bookId}`
           : `編號 #${bookId}`;
-        document.title = `《${data.book.title}》｜流浪書屋`;
+        document.title = `《${data.book.title}》｜拾頁 Wandering Bookstore`;
 
         const list = $("historyList");
         historyCount = data.history.length;
